@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Letter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,8 @@ class LetterExportController extends Controller
 
         $letters = $this->letters($request, $type)->get();
         $partyLabel = $type === 'masuk' ? 'Pengirim' : 'Tujuan';
+
+        ActivityLog::record('export_excel', "Mengekspor surat {$type} ke Excel");
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
@@ -66,6 +69,8 @@ class LetterExportController extends Controller
         $this->ensureType($type);
 
         $letters = $this->letters($request, $type)->get();
+
+        ActivityLog::record('export_pdf', "Mengekspor surat {$type} ke PDF");
 
         return Pdf::loadView('letters.export-pdf', [
             'type' => $type,

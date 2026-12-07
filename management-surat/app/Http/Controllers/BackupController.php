@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,6 +14,8 @@ class BackupController extends Controller
 
         if ($driver === 'sqlite') {
             $path = DB::connection()->getDatabaseName();
+
+            ActivityLog::record('backup_download', 'Mengunduh backup database SQLite');
 
             return response()->download($path, 'backup-surat-'.now()->format('Ymd-His').'.sqlite');
         }
@@ -42,6 +45,8 @@ class BackupController extends Controller
             return back()->with('error', 'Backup gagal dibuat (mysqldump tidak tersedia).');
         }
 
+        ActivityLog::record('backup_download', 'Mengunduh backup database MySQL');
+
         return response()->download($tempPath, $filename)->deleteFileAfterSend(true);
     }
 
@@ -56,6 +61,8 @@ class BackupController extends Controller
 
         if ($driver === 'sqlite') {
             copy($uploaded->getRealPath(), DB::connection()->getDatabaseName());
+
+            ActivityLog::record('backup_restore', 'Memulihkan database SQLite dari file');
 
             return back()->with('success', 'Database SQLite dipulihkan.');
         }
@@ -81,6 +88,8 @@ class BackupController extends Controller
         if ($code !== 0) {
             return back()->with('error', 'Restore gagal (mysql client tidak tersedia).');
         }
+
+        ActivityLog::record('backup_restore', 'Memulihkan database MySQL dari file');
 
         return back()->with('success', 'Database dipulihkan.');
     }

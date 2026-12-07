@@ -21,7 +21,7 @@
 - **Import CSV**: admin/operator can upload a CSV (header: nomor_surat, tanggal, perihal, tujuan/pengirim, alamat, status, keterangan) on the letter index; rows are inserted as letters of the selected type. Date-range filters (`from`/`to`) and global search over nomor surat, perihal, party, alamat, keterangan, and attachment names are supported.
 - **Status workflow**: `letters.status` route updates status with an optional note; the note is appended to `keterangan` with a `[Status: ...]` prefix.
 - **Soft delete & restore**: `letters.destroy` now soft-deletes a letter (keeps attachments/files). Restore/force-delete routes (`letters.restore`, `letters.force-delete`) live on the trash page; force delete removes attachments and files.
-- **Audit log**: `activity_logs` records create/update/delete/status/import/restore/force-delete with user, action, subject, description, and properties; page at `/aktivitas`.
+- **Audit log**: `activity_logs` records create/update/delete/status/import/restore/force-delete, login/logout, user management, password change/reset, attachments, backup/restore, API token, and exports with user, action, subject, description, and properties; page at `/aktivitas`.
 - **Backup & restore**: `backup.download` and `backup.restore` expose DB backup/restore (SQLite file copy or mysqldump/mysql); available to admins via `/backup/unduh`.
 - **API access**: users can generate a hashed Bearer token at `/api-token`; endpoints `/api/letters` (list) and `/api/letters/{letter}` (detail) return JSON.
 - **PWA**: manifest at `/manifest.json` and service worker at `/sw.js` provide installable shell caching.

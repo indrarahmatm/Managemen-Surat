@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,6 +27,8 @@ class PasswordController extends Controller
         ]);
 
         $request->user()->update(['password' => $data['password']]);
+
+        ActivityLog::record('password_change', 'Mengubah kata sandi sendiri', $request->user());
 
         return back()->with('success', 'Kata sandi berhasil diperbarui.');
     }

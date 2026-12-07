@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Letter;
 use App\Models\LetterAttachment;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,8 @@ class LetterAttachmentController extends Controller
             $stored++;
         }
 
+        ActivityLog::record('attachment_upload', "Mengunggah {$stored} lampiran ke surat {$letter->type} {$letter->nomor_surat}", $letter);
+
         return back()->with('success', $stored.' lampiran berhasil diunggah.');
     }
 
@@ -47,6 +50,8 @@ class LetterAttachmentController extends Controller
 
         $attachment->deleteFile();
         $attachment->delete();
+
+        ActivityLog::record('attachment_delete', "Menghapus lampiran {$attachment->nama} dari surat {$letter->type} {$letter->nomor_surat}", $letter);
 
         return back()->with('success', 'Lampiran berhasil dihapus.');
     }
@@ -61,6 +66,8 @@ class LetterAttachmentController extends Controller
         ]);
 
         $attachment->update(['nama' => $validated['nama']]);
+
+        ActivityLog::record('attachment_rename', "Mengubah nama lampiran {$attachment->nama} pada surat {$letter->type} {$letter->nomor_surat}", $letter);
 
         return back()->with('success', 'Nama lampiran diperbarui.');
     }

@@ -7,6 +7,14 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Soft, modern palette */
+    --color-indigo-500: #818cf8;
+    --color-indigo-600: #6366f1;
+    --color-indigo-700: #4f46e5;
+    --color-indigo-800: #4338ca;
+    --color-violet-700: #6d28d9;
+    --color-violet-800: #5b21b6;
 }
 
 @layer components {
@@ -56,5 +64,97 @@
 
     .table-cell {
         @apply px-4 py-3.5 text-sm text-slate-700;
+    }
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+    .dark {
+        color-scheme: dark;
+    }
+
+    .dark body {
+        background-color: rgb(15 23 42);
+        color: rgb(226 232 240);
+    }
+
+    .dark .card {
+        border-color: rgb(51 65 85);
+        background-color: rgb(30 41 59);
+    }
+
+    .dark .form-input,
+    .dark .form-label {
+        border-color: rgb(71 85 105);
+        background-color: rgb(30 41 59);
+        color: rgb(241 245 249);
+    }
+
+    .dark .form-input::placeholder {
+        color: rgb(100 116 139);
+    }
+
+    .dark .btn-secondary {
+        border-color: rgb(71 85 105);
+        background-color: rgb(30 41 59);
+        color: rgb(226 232 240);
+    }
+
+    .dark .btn-secondary:hover {
+        background-color: rgb(51 65 85);
+    }
+
+    .dark .btn-danger {
+        border-color: rgb(127 29 29);
+        background-color: rgb(69 10 10);
+        color: rgb(254 202 202);
+    }
+
+    .dark .nav-link {
+        color: rgb(148 163 184);
+    }
+
+    .dark .nav-link:hover {
+        background-color: rgb(30 41 59);
+        color: rgb(241 245 249);
+    }
+
+    .dark .nav-link-active {
+        background-color: rgb(49 46 129);
+        color: rgb(199 210 254);
+    }
+
+    .dark .table-head {
+        background-color: rgb(30 41 59);
+        color: rgb(148 163 184);
+    }
+
+    .dark .table-cell {
+        color: rgb(203 213 224);
+    }
+
+    .dark .bg-white { background-color: rgb(30 41 59) !important; }
+    .dark .bg-slate-50 { background-color: rgb(15 23 42) !important; }
+    .dark .bg-slate-100 { background-color: rgb(30 41 59) !important; }
+    .dark .bg-slate-200 { background-color: rgb(51 65 85) !important; }
+    .dark .bg-indigo-50 { background-color: rgb(49 46 129 / 0.35) !important; }
+    .dark .bg-emerald-50 { background-color: rgb(6 78 59 / 0.35) !important; }
+    .dark .bg-amber-50 { background-color: rgb(120 53 15 / 0.35) !important; }
+    .dark .bg-rose-50 { background-color: rgb(127 29 29 / 0.35) !important; }
+
+    .dark .text-slate-900 { color: rgb(241 245 249) !important; }
+    .dark .text-slate-800 { color: rgb(226 232 240) !important; }
+    .dark .text-slate-700 { color: rgb(203 213 224) !important; }
+    .dark .text-slate-600 { color: rgb(148 163 184) !important; }
+    .dark .text-slate-500 { color: rgb(148 163 184) !important; }
+    .dark .text-slate-400 { color: rgb(100 116 139) !important; }
+
+    .dark .border-slate-100 { border-color: rgb(51 65 85) !important; }
+    .dark .border-slate-200 { border-color: rgb(51 65 85) !important; }
+    .dark .border-slate-300 { border-color: rgb(71 85 105) !important; }
+
+    .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+        border-color: rgb(51 65 85);
     }
 }

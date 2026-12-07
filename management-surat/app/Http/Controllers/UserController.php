@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,9 @@ class UserController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        User::create($this->validated($request));
+        $user = User::create($this->validated($request));
+
+        ActivityLog::record('user_create', "Menambahkan pengguna {$user->name} ({$user->email})", $user);
 
         return redirect()
             ->route('users.index')
@@ -97,6 +100,8 @@ class UserController extends Controller
 
         $user->update($data);
 
+        ActivityLog::record('user_update', "Memperbarui pengguna {$user->name} ({$user->email})", $user);
+
         return redirect()
             ->route('users.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');
@@ -114,6 +119,8 @@ class UserController extends Controller
 
         $user->update(['password' => $data['password']]);
 
+        ActivityLog::record('password_reset', "Reset kata sandi pengguna {$user->name}", $user);
+
         return redirect()
             ->route('users.edit', $user)
             ->with('success', 'Kata sandi '.$user->name.' berhasil direset.');
@@ -130,6 +137,8 @@ class UserController extends Controller
         if ($this->isLastAdmin($user)) {
             return back()->with('error', 'Administrator terakhir tidak dapat dihapus.');
         }
+
+        ActivityLog::record('user_delete', "Menghapus pengguna {$user->name} ({$user->email})", $user);
 
         $user->delete();
 

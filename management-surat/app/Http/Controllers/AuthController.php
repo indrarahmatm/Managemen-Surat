@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,8 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        ActivityLog::record('login', 'Masuk ke aplikasi', Auth::user());
+
         return redirect()
             ->intended(route('dashboard'))
             ->with('success', 'Selamat datang, '.Auth::user()->name.'.');
@@ -40,6 +43,8 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        ActivityLog::record('logout', 'Keluar dari aplikasi', auth()->user());
+
         Auth::logout();
 
         $request->session()->invalidate();

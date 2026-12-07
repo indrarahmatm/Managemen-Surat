@@ -5,7 +5,7 @@
 
 @section('content')
     {{-- Hero --}}
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 px-6 py-8 text-white shadow-xl shadow-indigo-900/20 sm:px-8 sm:py-10">
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-700 px-6 py-8 text-white shadow-xl shadow-indigo-900/20 sm:px-8 sm:py-10">
         <div class="absolute -top-20 -right-16 size-72 rounded-full bg-white/10 blur-2xl"></div>
         <div class="absolute -bottom-24 right-32 size-56 rounded-full bg-violet-400/20 blur-2xl"></div>
 
