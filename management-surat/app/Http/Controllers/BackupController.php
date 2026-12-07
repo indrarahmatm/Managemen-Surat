@@ -30,7 +30,7 @@ class BackupController extends Controller
         $password = config('database.connections.mysql.password');
 
         $command = sprintf(
-            'mysqldump -h %s -P %s -u %s %s %s > %s 2>/dev/null',
+            'mysqldump --skip-ssl --no-tablespaces -h %s -P %s -u %s %s %s > %s 2>/dev/null',
             escapeshellarg($host),
             escapeshellarg($port),
             escapeshellarg($username),
@@ -74,7 +74,7 @@ class BackupController extends Controller
         $password = config('database.connections.mysql.password');
 
         $command = sprintf(
-            'mysql -h %s -P %s -u %s %s %s < %s 2>/dev/null',
+            'mysql --skip-ssl -h %s -P %s -u %s %s %s < %s 2>/dev/null',
             escapeshellarg($host),
             escapeshellarg($port),
             escapeshellarg($username),
