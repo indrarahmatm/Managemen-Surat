@@ -17,6 +17,8 @@ class LetterExportController extends Controller
 {
     public function excel(Request $request, string $type): StreamedResponse
     {
+        abort_unless($request->user()->canExport(), 403, 'Anda tidak memiliki izin ekspor.');
+
         $this->ensureType($type);
 
         $letters = $this->letters($request, $type)->get();
@@ -66,6 +68,8 @@ class LetterExportController extends Controller
 
     public function pdf(Request $request, string $type)
     {
+        abort_unless($request->user()->canExport(), 403, 'Anda tidak memiliki izin ekspor.');
+
         $this->ensureType($type);
 
         $letters = $this->letters($request, $type)->get();

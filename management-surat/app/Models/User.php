@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'api_token'])]
+#[Fillable(['name', 'email', 'password', 'role', 'permissions', 'api_token'])]
 #[Hidden(['password', 'remember_token', 'api_token'])]
 class User extends Authenticatable
 {
@@ -23,6 +23,35 @@ class User extends Authenticatable
         'viewer' => 'Pimpinan',
     ];
 
+    public const PERMISSIONS = [
+        'letters.view' => 'Lihat surat',
+        'letters.create' => 'Tambah surat',
+        'letters.update' => 'Ubah surat',
+        'letters.delete' => 'Hapus surat',
+        'letters.import' => 'Impor CSV',
+        'letters.export' => 'Ekspor Excel/PDF',
+        'attachments.manage' => 'Kelola lampiran',
+        'users.manage' => 'Kelola pengguna',
+        'backup.manage' => 'Backup & restore',
+        'api.token' => 'Token API',
+        'activity.view' => 'Lihat log aktivitas',
+    ];
+
+    public const DEFAULT_PERMISSIONS = [
+        'admin' => [
+            'letters.view', 'letters.create', 'letters.update', 'letters.delete',
+            'letters.import', 'letters.export', 'attachments.manage',
+            'users.manage', 'backup.manage', 'api.token', 'activity.view',
+        ],
+        'operator' => [
+            'letters.view', 'letters.create', 'letters.update', 'letters.import',
+            'letters.export', 'attachments.manage', 'api.token',
+        ],
+        'viewer' => [
+            'letters.view', 'letters.export', 'activity.view',
+        ],
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -33,6 +62,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'permissions' => 'array',
         ];
     }
 
@@ -41,14 +71,53 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function effectivePermissions(): array
+    {
+        if (is_array($this->permissions)) {
+            return $this->permissions;
+        }
+
+        return self::DEFAULT_PERMISSIONS[$this->role] ?? [];
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->effectivePermissions(), true);
+    }
+
     public function canManageLetters(): bool
     {
-        return in_array($this->role, ['admin', 'operator'], true);
+        return $this->hasPermission('letters.create') || $this->hasPermission('letters.update');
     }
 
     public function canDeleteLetters(): bool
     {
-        return $this->isAdmin();
+        return $this->hasPermission('letters.delete');
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->hasPermission('users.manage');
+    }
+
+    public function canBackup(): bool
+    {
+        return $this->hasPermission('backup.manage');
+    }
+
+    public function canExport(): bool
+    {
+        return $this->hasPermission('letters.export');
+    }
+
+    public function canManageApiToken(): bool
+    {
+        return $this->hasPermission('api.token');
+    }
+
+    public function canViewActivity(): bool
+    {
+        return $this->hasPermission('activity.view');
     }
 
     public function roleLabel(): string

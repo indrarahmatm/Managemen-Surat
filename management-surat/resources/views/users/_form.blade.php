@@ -28,6 +28,26 @@
         <p class="mt-1.5 text-xs text-slate-400">Administrator dapat mengelola pengguna; Operator mengubah surat; Pimpinan hanya melihat &amp; ekspor.</p>
     </div>
 
+    <div class="sm:col-span-2">
+        <p class="form-label">Izin Granular</p>
+        <p class="mb-2 text-xs text-slate-400">Kosongkan untuk menggunakan izin bawaan peran.</p>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            @php
+                $selectedPermissions = old('permissions', $user->permissions);
+                $selectedPermissions = is_array($selectedPermissions) ? $selectedPermissions : [];
+            @endphp
+            @foreach (\App\Models\User::PERMISSIONS as $value => $label)
+                <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                    <input type="checkbox" name="permissions[]" value="{{ $value }}"
+                           @checked(in_array($value, $selectedPermissions, true))
+                           class="size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <span>{{ $label }}</span>
+                </label>
+            @endforeach
+        </div>
+        @error('permissions')<p class="form-error">{{ $message }}</p>@enderror
+    </div>
+
     @if (! $user->exists)
         <div>
             <label for="password" class="form-label">Kata Sandi <span class="text-rose-500">*</span></label>

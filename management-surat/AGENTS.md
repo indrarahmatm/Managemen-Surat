@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- Laravel 13 application for the company letter archive: authenticated dashboard, Surat Keluar, Surat Masuk, multiple PDF/image attachments with inline preview, Excel/PDF export, admin user management, and password change/reset. Also: CSV import, date-range filters, status workflow updates with optional notes, soft delete with restore, audit log, activity dashboard chart, attachment rename, and DB backup.
+- Laravel 13 application for the company letter archive: authenticated dashboard, Surat Keluar, Surat Masuk, multiple PDF/image attachments with inline preview, Excel/PDF export, admin user management, and password change/reset. Also: CSV import, date-range filters, status workflow updates with optional notes, soft delete with restore, audit log, activity dashboard chart, attachment rename, DB backup, granular permissions per user, and offline-capable PWA.
 
 ## Ownership
 

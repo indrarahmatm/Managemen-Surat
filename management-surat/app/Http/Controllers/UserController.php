@@ -168,6 +168,8 @@ class UserController extends Controller
                 'min:8',
                 'confirmed',
             ],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in(array_keys(User::PERMISSIONS))],
         ], [], [
             'name' => 'nama',
             'email' => 'email',
@@ -183,6 +185,6 @@ class UserController extends Controller
 
     private function authorizeAdmin(Request $request): void
     {
-        abort_unless($request->user()->isAdmin(), 403, 'Hanya Administrator yang dapat mengelola pengguna.');
+        abort_unless($request->user()->canManageUsers(), 403, 'Hanya pengguna dengan izin kelola pengguna yang dapat mengelola pengguna.');
     }
 }

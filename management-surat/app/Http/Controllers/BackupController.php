@@ -10,6 +10,8 @@ class BackupController extends Controller
 {
     public function download(Request $request)
     {
+        abort_unless($request->user()->canBackup(), 403, 'Anda tidak memiliki izin backup.');
+
         $driver = DB::connection()->getDriverName();
 
         if ($driver === 'sqlite') {
@@ -52,6 +54,8 @@ class BackupController extends Controller
 
     public function restore(Request $request)
     {
+        abort_unless($request->user()->canBackup(), 403, 'Anda tidak memiliki izin restore.');
+
         $request->validate([
             'file' => ['required', 'file', 'max:51200'],
         ]);
