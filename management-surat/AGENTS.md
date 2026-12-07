@@ -1,0 +1,54 @@
+# Management Surat
+
+## Purpose
+
+- Laravel 13 application for the company letter archive: authenticated dashboard, Surat Keluar, Surat Masuk, multiple PDF/image attachments with inline preview, Excel/PDF export, admin user management, and password change/reset. Also: CSV import, date-range filters, status workflow updates with optional notes, soft delete with restore, audit log, activity dashboard chart, attachment rename, and DB backup.
+
+## Ownership
+
+- Owns `app/`, `routes/`, `resources/views/`, `resources/css/`, `database/`, `tests/`, and Laravel configuration in this folder.
+- Reference behaviour: the Glide app at `https://management-surat.glide.page/dl/6471c6` (list fields: nomor surat, perihal, tujuan/pengirim, alamat).
+
+## Local Contracts
+
+- **Authentication**: session login via `AuthController` (`login`, `login.store`, `logout`); all app routes use `auth`, login routes use `guest`; guests redirect to `/login`. Demo accounts are seeded by `UserSeeder` (`admin@surat.test`, `operator@surat.test`, `viewer@surat.test`, password `password`).
+- **Roles** (`users.role`): `admin` = full access including delete; `operator` = create/edit letters and attachments; `viewer` = read-only plus export. Enforced server-side in `LetterController` (`abort_unless` 403) and reflected in Blade via `User::canManageLetters()` / `canDeleteLetters()`.
+- **Models**: `App\Models\Letter` — constants `TYPES`, `STATUSES`, `STATUSES_BY_TYPE`; helpers `typeLabel()`, `statusLabel()`, `statusClasses()`, `party()`, `partyLabel()`, `statusesFor()`, `attachments()`; scopes `ofType()` and `search()`. `App\Models\LetterAttachment` belongs to a letter and stores `path`, `nama`, `ukuran`.
+- **User model**: `ROLES` labels (`admin` Administrator, `operator` Operator, `viewer` Pimpinan); helpers `isAdmin()`, `canManageLetters()`, `canDeleteLetters()`, `roleLabel()`, `roleClasses()`, `initials()`.
+- **Routes**: `login`, `login.store`, `logout`, `dashboard`, `letters.index/create/store/show/edit/update/destroy`, `letters.import`, `letters.status`, `letters.trash`, `letters.restore`, `letters.force-delete`, `letters.attachments.store/destroy/rename`, `letters.export.excel`, `letters.export.pdf`, `activity.index`, `backup.download`, `backup.restore`, `users.index/create/store/edit/update/destroy`, `users.reset-password`, `password.edit/update`, `api-token.edit/store/destroy`. API: `api/letters` and `api/letters/{letter}` (Bearer token). PWA: `/manifest.json`, `/sw.js`.
+- **Validation** (`LetterController::validated`): nomor_surat, tanggal, perihal, and the direction-specific party (`tujuan` for keluar, `pengirim` for masuk) are required; status must belong to the type's status list. Attachment uploads accept PDF only, max 30 MB each, up to 5 files per request.
+- **Attachments**: stored on the `public` disk under `lampiran/` with original name in `letter_attachments.nama`; `public/storage` symlink is required (`php artisan storage:link`). Attachment uploads accept PDF, JPG, PNG, GIF, or WebP, max 30 MB each, up to 5 files per request. Renaming is allowed (admin/operator); detail page lists files, previews PDF in an iframe and images inline, and provides open/download links.
+- **Import CSV**: admin/operator can upload a CSV (header: nomor_surat, tanggal, perihal, tujuan/pengirim, alamat, status, keterangan) on the letter index; rows are inserted as letters of the selected type. Date-range filters (`from`/`to`) and global search over nomor surat, perihal, party, alamat, keterangan, and attachment names are supported.
+- **Status workflow**: `letters.status` route updates status with an optional note; the note is appended to `keterangan` with a `[Status: ...]` prefix.
+- **Soft delete & restore**: `letters.destroy` now soft-deletes a letter (keeps attachments/files). Restore/force-delete routes (`letters.restore`, `letters.force-delete`) live on the trash page; force delete removes attachments and files.
+- **Audit log**: `activity_logs` records create/update/delete/status/import/restore/force-delete with user, action, subject, description, and properties; page at `/aktivitas`.
+- **Backup & restore**: `backup.download` and `backup.restore` expose DB backup/restore (SQLite file copy or mysqldump/mysql); available to admins via `/backup/unduh`.
+- **API access**: users can generate a hashed Bearer token at `/api-token`; endpoints `/api/letters` (list) and `/api/letters/{letter}` (detail) return JSON.
+- **PWA**: manifest at `/manifest.json` and service worker at `/sw.js` provide installable shell caching.
+- **Dashboard analytics**: dashboard shows total counts and a 6-month trend bar chart (outgoing/incoming per month).
+- **User management**: admin-only routes under `/pengguna`; index supports search by name/email and pagination; create requires a password; editing may change name, email, and role; admin can reset a user's password; deletion is blocked for the current user and the last administrator.
+- **Password**: authenticated users change their own password at `/kata-sandi` with current-password verification.
+- **Exports**: `LetterExportController` honors the active `q` and `status` filters. Excel uses PhpSpreadsheet (`.xlsx`, styled header, frozen row, auto filter); PDF uses barryvdh/laravel-dompdf (A4 landscape, template `letters/export-pdf.blade.php`). Both are available to every role.
+- **UI**: shared layout `layouts/app.blade.php`; login `auth/login.blade.php`; pages `dashboard.blade.php`, `letters/{index,create,edit,show,_form}.blade.php`; component classes (`.card`, `.btn-primary`, `.form-input`, `.btn-danger`, `.nav-link`, …) live in `resources/css/app.css`.
+- **Seed data**: `LetterSeeder` provides representative outgoing/incoming letters with Indonesian numbering (`422/HRD/PSP/SMI/XII/2026`); no attachment is seeded.
+- **Database**: SQLite file `database/database.sqlite` locally; tests use in-memory SQLite.
+
+## Work Guidance
+
+- Keep surat keluar and surat masuk in the same `letters` table and controller; branch by `type` rather than duplicating resources.
+- Reuse `letters/_form.blade.php` for create and edit; labels for the party field follow the letter type. Forms with attachments must set `enctype="multipart/form-data"`.
+- Format dates with `->locale('id')->translatedFormat(...)`; app locale is `id`.
+- Tailwind CSS 4 `@apply` cannot reference custom classes from the same layer — repeat utilities instead of composing `.btn` inside `.btn-primary`.
+- Frontend assets are built to `public/build`; run `npm run build` after view/CSS changes before serving.
+- Do not widen a role's access in views only; every change must also be enforced in the controller.
+
+## Verification
+
+- `php artisan test --compact` — covers dashboard, list filtering, CRUD, search, login/logout, role authorization, multiple PDF attachments, Excel/PDF exports, user management, and password changes.
+- `vendor/bin/pint app database routes tests --format agent`
+- `npm run build`
+- Smoke test: `php artisan serve`, then check guest redirect, `/login`, authenticated `/`, `/surat/keluar`, `/surat/masuk`, `/surat/{type}/tambah`, `/surat/{id}`, `/surat/{id}/edit`, and both export URLs.
+
+## Child DOX Index
+
+- None.
