@@ -80,27 +80,35 @@
                 </svg>
                 Kata Sandi
             </a>
+            @if (auth()->user()->canManageApiToken())
             <a href="{{ route('api-token.edit') }}" class="nav-link {{ request()->routeIs('api-token.*') ? 'nav-link-active' : '' }}">
                 <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
                 </svg>
                 Token API
             </a>
-            @if (auth()->user()->isAdmin())
+            @endif
+            @if (auth()->user()->canManageUsers())
                 <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'nav-link-active' : '' }}">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
                     </svg>
                     Kelola Pengguna
                 </a>
+            @endif
+            @if (auth()->user()->canDeleteLetters())
                 <a href="{{ route('letters.trash') }}" class="nav-link {{ request()->routeIs('letters.trash') ? 'nav-link-active' : '' }}">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
                     Sampah
                 </a>
+            @endif
+            @if (auth()->user()->canViewActivity())
                 <a href="{{ route('activity.index') }}" class="nav-link {{ request()->routeIs('activity.*') ? 'nav-link-active' : '' }}">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" /></svg>
                     Log Aktivitas
                 </a>
+            @endif
+            @if (auth()->user()->canBackup())
                 <a href="{{ route('backup.download') }}" class="nav-link">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
                     Backup DB
@@ -109,7 +117,7 @@
         </nav>
 
         <div class="border-t border-slate-100 p-4">
-            @if (auth()->user()->canManageLetters())
+            @if (auth()->user()->canCreateLetters())
                 <div class="rounded-xl bg-slate-50 p-3">
                     <p class="text-xs font-semibold text-slate-700">Butuh surat baru?</p>
                     <p class="mt-0.5 text-xs text-slate-500">Catat surat keluar dan masuk di satu tempat.</p>
@@ -147,7 +155,7 @@
                         </svg>
                         {{ now()->locale('id')->translatedFormat('d F Y') }}
                     </span>
-                    @if (auth()->user()->canManageLetters())
+                    @if (auth()->user()->canCreateLetters())
                         <a href="{{ route('letters.create', $addType) }}" class="btn-primary !px-3.5 !py-2 text-xs sm:text-sm">
                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />

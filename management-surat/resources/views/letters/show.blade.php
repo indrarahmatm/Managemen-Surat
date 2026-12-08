@@ -33,14 +33,16 @@
                     <p class="mt-1 text-sm text-slate-500">{{ $letter->perihal }}</p>
                 </div>
 
-                @if (auth()->user()->canManageLetters())
+                @if (auth()->user()->canUpdateLetters() || auth()->user()->canDeleteLetters())
                     <div class="flex shrink-0 items-center gap-2">
+                        @if (auth()->user()->canUpdateLetters())
                         <a href="{{ route('letters.edit', $letter) }}" class="btn-secondary">
                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Zm0 0L19.5 7.125" />
                             </svg>
                             Ubah
                         </a>
+                        @endif
                         @if (auth()->user()->canDeleteLetters())
                             <form method="POST" action="{{ route('letters.destroy', $letter) }}" onsubmit="return confirm('Hapus surat {{ $letter->nomor_surat }}? Tindakan ini tidak bisa dibatalkan.');">
                                 @csrf
@@ -54,6 +56,7 @@
                             </form>
                                                 @endif
 
+                        @if (auth()->user()->canUpdateLetters())
                         <form method="POST" action="{{ route('letters.status', $letter) }}" class="flex items-center gap-2">
                             @csrf
                             @method('PATCH')
@@ -65,6 +68,7 @@
                             <input type="text" name="catatan" placeholder="Catatan" class="form-input w-32 text-xs">
                             <button type="submit" class="btn-secondary text-xs">Ubah Status</button>
                         </form>
+                        @endif
                     </div>
                 @endif
             </div>
@@ -92,6 +96,10 @@
                 </div>
             </dl>
 
+            @if ($isMasuk)
+                @include('letters._dispositions')
+            @endif
+
             <div id="lampiran" class="border-t border-slate-100 px-5 py-5 sm:px-6">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -100,7 +108,7 @@
                     </div>
                 </div>
 
-                @if (auth()->user()->canManageLetters())
+                @if (auth()->user()->canManageAttachments())
                     <form method="POST" action="{{ route('letters.attachments.store', $letter) }}" enctype="multipart/form-data" class="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5">
                         @csrf
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -124,7 +132,7 @@
 
                 @if ($attachments->isEmpty())
                     <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-400">
-                        Belum ada lampiran. @if (auth()->user()->canManageLetters()) Unggah file PDF di atas. @endif
+                        Belum ada lampiran. @if (auth()->user()->canManageAttachments()) Unggah file PDF di atas. @endif
                     </div>
                 @else
                     <ul class="mt-4 space-y-2.5">
@@ -143,7 +151,7 @@
                                     <a href="{{ route('letters.show', ['letter' => $letter, 'preview' => $attachment->id]) }}#lampiran" class="text-indigo-600 hover:text-indigo-700">Pratinjau</a>
                                     <a href="{{ $attachment->url() }}" target="_blank" rel="noopener" class="text-slate-600 hover:text-slate-800">Buka</a>
                                     <a href="{{ $attachment->url() }}" download="{{ $attachment->nama }}" class="text-slate-600 hover:text-slate-800">Unduh</a>
-                                    @if (auth()->user()->canManageLetters())
+                                    @if (auth()->user()->canManageAttachments())
                                         <form method="POST" action="{{ route('letters.attachments.rename', [$letter, $attachment]) }}" class="flex items-center gap-1">
                                             @csrf
                                             @method('PATCH')

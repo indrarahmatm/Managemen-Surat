@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Letter;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,6 +46,7 @@ class LetterController extends Controller
     public function index(Request $request, string $type): View
     {
         $this->ensureType($type);
+        $this->authorizeView($request);
 
         $letters = Letter::query()
             ->ofType($type)
@@ -67,7 +69,7 @@ class LetterController extends Controller
     public function create(Request $request, string $type): View
     {
         $this->ensureType($type);
-        $this->authorizeManage($request);
+        $this->authorizeCreate($request);
 
         return view('letters.create', [
             'type' => $type,
@@ -79,7 +81,7 @@ class LetterController extends Controller
     public function store(Request $request, string $type): RedirectResponse
     {
         $this->ensureType($type);
-        $this->authorizeManage($request);
+        $this->authorizeCreate($request);
 
         $data = $this->validated($request, $type);
         $data['type'] = $type;
@@ -92,14 +94,24 @@ class LetterController extends Controller
             ->with('success', 'Surat berhasil ditambahkan.');
     }
 
-    public function show(Letter $letter): View
+    public function show(Request $request, Letter $letter): View
     {
-        return view('letters.show', ['letter' => $letter]);
+        $this->authorizeView($request);
+
+        return view('letters.show', [
+            'letter' => $letter,
+            'dispositions' => $letter->type === 'masuk'
+                ? $letter->dispositions()->with('creator')->orderByDesc('id')->get()
+                : collect(),
+            'recipients' => $letter->type === 'masuk'
+                ? User::orderBy('name')->pluck('name')
+                : collect(),
+        ]);
     }
 
     public function edit(Request $request, Letter $letter): View
     {
-        $this->authorizeManage($request);
+        $this->authorizeUpdate($request);
 
         return view('letters.edit', [
             'type' => $letter->type,
@@ -110,7 +122,7 @@ class LetterController extends Controller
 
     public function update(Request $request, Letter $letter): RedirectResponse
     {
-        $this->authorizeManage($request);
+        $this->authorizeUpdate($request);
 
         $letter->update($this->validated($request, $letter->type));
         ActivityLog::record('update', "Memperbarui surat {$letter->type} {$letter->nomor_surat}", $letter);
@@ -160,13 +172,25 @@ class LetterController extends Controller
         return $data;
     }
 
-    private function authorizeManage(Request $request): void
+    private function authorizeView(Request $request): void
     {
-        abort_unless($request->user()->canManageLetters(), 403, 'Anda tidak memiliki hak untuk mengubah surat.');
+        abort_unless($request->user()->canViewLetters(), 403, 'Anda tidak memiliki izin melihat surat.');
+    }
+
+    private function authorizeCreate(Request $request): void
+    {
+        abort_unless($request->user()->canCreateLetters(), 403, 'Anda tidak memiliki izin menambah surat.');
+    }
+
+    private function authorizeUpdate(Request $request): void
+    {
+        abort_unless($request->user()->canUpdateLetters(), 403, 'Anda tidak memiliki izin mengubah surat.');
     }
 
     public function trash(Request $request): View
     {
+        abort_unless($request->user()->canDeleteLetters(), 403, 'Anda tidak memiliki izin mengelola sampah surat.');
+
         $letters = Letter::onlyTrashed()
             ->orderByDesc('deleted_at')
             ->paginate(10)
@@ -177,6 +201,8 @@ class LetterController extends Controller
 
     public function restore(Request $request, int $id): RedirectResponse
     {
+        abort_unless($request->user()->canDeleteLetters(), 403, 'Anda tidak memiliki izin memulihkan surat.');
+
         $letter = Letter::onlyTrashed()->findOrFail($id);
         $letter->restore();
         ActivityLog::record('restore', "Memulihkan surat {$letter->type} {$letter->nomor_surat}", $letter);
@@ -202,7 +228,7 @@ class LetterController extends Controller
 
     public function updateStatus(Request $request, Letter $letter): RedirectResponse
     {
-        $this->authorizeManage($request);
+        $this->authorizeUpdate($request);
 
         $validated = $request->validate([
             'status' => ['required', Rule::in(Letter::statusesFor($letter->type))],
@@ -224,7 +250,7 @@ class LetterController extends Controller
     public function import(Request $request, string $type): RedirectResponse
     {
         $this->ensureType($type);
-        $this->authorizeManage($request);
+        abort_unless($request->user()->canImportLetters(), 403, 'Anda tidak memiliki izin mengimpor surat.');
 
         $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],

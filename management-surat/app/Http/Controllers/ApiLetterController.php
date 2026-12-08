@@ -10,6 +10,8 @@ class ApiLetterController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        abort_unless($request->user()->canViewLetters(), 403, 'Token tidak memiliki izin melihat surat.');
+
         $letters = Letter::query()
             ->when($request->filled('type'), fn ($q) => $q->ofType($request->input('type')))
             ->search($request->string('q')->trim()->toString())
@@ -19,8 +21,10 @@ class ApiLetterController extends Controller
         return response()->json($letters);
     }
 
-    public function show(Letter $letter): JsonResponse
+    public function show(Request $request, Letter $letter): JsonResponse
     {
+        abort_unless($request->user()->canViewLetters(), 403, 'Token tidak memiliki izin melihat surat.');
+
         return response()->json([
             'letter' => $letter,
             'attachments' => $letter->attachments,

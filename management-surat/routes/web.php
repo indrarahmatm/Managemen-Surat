@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\DispositionController;
 use App\Http\Controllers\LetterAttachmentController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LetterExportController;
@@ -67,6 +68,20 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('surat/{letter}/status', [LetterController::class, 'updateStatus'])
         ->whereNumber('letter')
         ->name('letters.status');
+
+    Route::post('surat/{letter}/disposisi', [DispositionController::class, 'store'])
+        ->whereNumber('letter')
+        ->name('dispositions.store');
+
+    Route::patch('surat/{letter}/disposisi/{disposition}', [DispositionController::class, 'update'])
+        ->whereNumber('letter')
+        ->whereNumber('disposition')
+        ->name('dispositions.update');
+
+    Route::delete('surat/{letter}/disposisi/{disposition}', [DispositionController::class, 'destroy'])
+        ->whereNumber('letter')
+        ->whereNumber('disposition')
+        ->name('dispositions.destroy');
 
     Route::post('surat/{letter}/lampiran', [LetterAttachmentController::class, 'store'])
         ->whereNumber('letter')

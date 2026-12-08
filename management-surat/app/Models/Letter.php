@@ -123,6 +123,11 @@ class Letter extends Model
         return $this->hasMany(LetterAttachment::class);
     }
 
+    public function dispositions(): HasMany
+    {
+        return $this->hasMany(LetterDisposition::class);
+    }
+
     public static function statusesFor(string $type): array
     {
         return self::STATUSES_BY_TYPE[$type] ?? array_keys(self::STATUSES);

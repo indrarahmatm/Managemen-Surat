@@ -18,7 +18,7 @@
                 </p>
             </div>
 
-            @if (auth()->user()->canManageLetters())
+            @if (auth()->user()->canCreateLetters())
                 <div class="flex flex-wrap gap-2.5">
                     <a href="{{ route('letters.create', 'keluar') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50">
                         <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>

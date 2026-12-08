@@ -31,6 +31,7 @@ class User extends Authenticatable
         'letters.import' => 'Impor CSV',
         'letters.export' => 'Ekspor Excel/PDF',
         'attachments.manage' => 'Kelola lampiran',
+        'dispositions.manage' => 'Kelola disposisi surat',
         'users.manage' => 'Kelola pengguna',
         'backup.manage' => 'Backup & restore',
         'api.token' => 'Token API',
@@ -40,12 +41,12 @@ class User extends Authenticatable
     public const DEFAULT_PERMISSIONS = [
         'admin' => [
             'letters.view', 'letters.create', 'letters.update', 'letters.delete',
-            'letters.import', 'letters.export', 'attachments.manage',
+            'letters.import', 'letters.export', 'attachments.manage', 'dispositions.manage',
             'users.manage', 'backup.manage', 'api.token', 'activity.view',
         ],
         'operator' => [
             'letters.view', 'letters.create', 'letters.update', 'letters.import',
-            'letters.export', 'attachments.manage', 'api.token',
+            'letters.export', 'attachments.manage', 'dispositions.manage', 'api.token',
         ],
         'viewer' => [
             'letters.view', 'letters.export', 'activity.view',
@@ -85,14 +86,39 @@ class User extends Authenticatable
         return in_array($permission, $this->effectivePermissions(), true);
     }
 
-    public function canManageLetters(): bool
+    public function canViewLetters(): bool
     {
-        return $this->hasPermission('letters.create') || $this->hasPermission('letters.update');
+        return $this->hasPermission('letters.view');
+    }
+
+    public function canCreateLetters(): bool
+    {
+        return $this->hasPermission('letters.create');
+    }
+
+    public function canUpdateLetters(): bool
+    {
+        return $this->hasPermission('letters.update');
     }
 
     public function canDeleteLetters(): bool
     {
         return $this->hasPermission('letters.delete');
+    }
+
+    public function canImportLetters(): bool
+    {
+        return $this->hasPermission('letters.import');
+    }
+
+    public function canManageAttachments(): bool
+    {
+        return $this->hasPermission('attachments.manage');
+    }
+
+    public function canManageDispositions(): bool
+    {
+        return $this->hasPermission('dispositions.manage');
     }
 
     public function canManageUsers(): bool

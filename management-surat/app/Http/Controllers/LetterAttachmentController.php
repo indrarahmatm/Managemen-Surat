@@ -12,7 +12,7 @@ class LetterAttachmentController extends Controller
 {
     public function store(Request $request, Letter $letter): RedirectResponse
     {
-        abort_unless($request->user()->canManageLetters(), 403, 'Anda tidak memiliki hak untuk mengubah surat.');
+        abort_unless($request->user()->canManageAttachments(), 403, 'Anda tidak memiliki izin mengelola lampiran.');
 
         $request->validate([
             'lampiran' => ['required', 'array', 'max:5'],
@@ -45,7 +45,7 @@ class LetterAttachmentController extends Controller
 
     public function destroy(Request $request, Letter $letter, LetterAttachment $attachment): RedirectResponse
     {
-        abort_unless($request->user()->canManageLetters(), 403, 'Anda tidak memiliki hak untuk mengubah surat.');
+        abort_unless($request->user()->canManageAttachments(), 403, 'Anda tidak memiliki izin mengelola lampiran.');
         abort_unless($attachment->letter_id === $letter->id, 404);
 
         $attachment->deleteFile();
@@ -58,7 +58,7 @@ class LetterAttachmentController extends Controller
 
     public function rename(Request $request, Letter $letter, LetterAttachment $attachment): RedirectResponse
     {
-        abort_unless($request->user()->canManageLetters(), 403, 'Anda tidak memiliki hak untuk mengubah surat.');
+        abort_unless($request->user()->canManageAttachments(), 403, 'Anda tidak memiliki izin mengelola lampiran.');
         abort_unless($attachment->letter_id === $letter->id, 404);
 
         $validated = $request->validate([

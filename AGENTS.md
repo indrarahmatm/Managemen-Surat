@@ -85,13 +85,16 @@ Default section order:
 
 ## Local Contracts
 
-- **Primary stack**: Laravel 13.x / PHP 8.3, Blade, Tailwind CSS 4, Vite 8, SQLite for local development (MySQL/MariaDB supported via `.env`)
-- **Core domains**: Dashboard summary, Surat Keluar, Surat Masuk, letter CRUD, keyword search, status filter, pagination, multiple PDF/image attachments with inline preview and rename, Excel/PDF export, admin user management, password change/reset, CSV import, date-range filters, status workflow updates with optional notes, soft delete with restore, audit log, and DB backup
-- **Auth & roles**: session login (`AuthController`); roles `admin` (full access), `operator` (create/edit), `viewer` (read-only + export); demo accounts seeded by `UserSeeder`
-- **Data model**: `letters` table shared by both directions; `type` = `keluar|masuk`, `nomor_surat`, `tanggal`, `perihal`, `tujuan` (keluar), `pengirim` (masuk), `alamat`, `status`, `keterangan`; attachments live in `letter_attachments` (many per letter)
-- **Statuses**: Surat Keluar = `draft`, `terkirim`, `selesai`; Surat Masuk = `baru`, `diproses`, `selesai`
-- **Routes**: named `login`, `logout`, `dashboard`, `letters.*`, `letters.attachments.*`, `users.*`, `users.reset-password`, `password.edit/update`; list/create under `/surat/{type}`, detail/edit under `/surat/{letter}`, attachments under `/surat/{letter}/lampiran`, exports under `/surat/{type}/ekspor/{excel|pdf}`, users under `/pengguna`, trash under `/surat/sampah`, audit log at `/aktivitas`, backup at `/backup/unduh`
-- **Lampiran**: multiple PDF or image (JPG/PNG/GIF/WebP) per letter, max 30 MB each, stored on the `public` disk; `php artisan storage:link` must exist for preview URLs; renaming is supported; `public/storage` symlink is required for preview URLs
+- **Primary stack**: Laravel 13.x / PHP 8.3, Blade, Tailwind CSS 4, Vite 8, SQLite for local development (MySQL/MariaDB supported via `.env`), Docker production image (Apache + MySQL 8) published on `APP_PORT` (18080)
+- **Core domains**: Dashboard summary and trend chart, Surat Keluar, Surat Masuk, letter CRUD, keyword search, status filter, date-range filters, pagination, multiple PDF/image attachments with inline preview and rename, Excel/PDF export, incoming-letter dispositions with follow-up status, admin user management, password change/reset, CSV import, status workflow updates with optional notes, soft delete with restore, audit log, DB backup/restore, Bearer-token API, and offline-capable PWA
+- **Auth & roles**: session login (`AuthController`) with 5 attempts/minute per email + IP; roles `admin` (full access), `operator` (create/edit/import/dispositions), `viewer` (read-only + export); granular `users.permissions` JSON overrides role defaults (`User::DEFAULT_PERMISSIONS`); demo accounts seeded by `UserSeeder`
+- **Data model**: `letters` table shared by both directions; `type` = `keluar|masuk`, `nomor_surat`, `tanggal`, `perihal`, `tujuan` (keluar), `pengirim` (masuk), `alamat`, `status`, `keterangan`; attachments live in `letter_attachments`; incoming-letter dispositions live in `letter_dispositions` (`kepada`, `instruksi`, `batas_waktu`, `status`, `catatan`, `created_by`)
+- **Statuses**: Surat Keluar = `draft`, `terkirim`, `selesai`; Surat Masuk = `baru`, `diproses`, `selesai`; disposition statuses = `baru`, `diproses`, `selesai`
+- **Routes**: named `login`, `login.store`, `logout`, `dashboard`, `letters.*`, `letters.attachments.*`, `dispositions.*`, `users.*`, `users.reset-password`, `password.edit/update`, `api-token.*`; list/create under `/surat/{type}`, detail/edit under `/surat/{letter}`, attachments under `/surat/{letter}/lampiran`, dispositions under `/surat/{letter}/disposisi`, exports under `/surat/{type}/ekspor/{excel|pdf}`, users under `/pengguna`, trash under `/surat/sampah`, audit log at `/aktivitas`, backup at `/backup/unduh`, API under `/api/letters`
+- **Permissions**: per-action checks (`letters.view/create/update/delete/import/export`, `attachments.manage`, `dispositions.manage`, `users.manage`, `backup.manage`, `api.token`, `activity.view`) enforced in controllers with `abort_unless` 403 and mirrored in Blade via the same `User::can*()` helpers; never gate access with `isAdmin()` alone
+- **Lampiran**: multiple PDF or image (JPG/PNG/GIF/WebP) per letter, max 30 MB each, up to 5 files per request, stored on the `public` disk under `lampiran/`; `public/storage` symlink is required for preview URLs; renaming is supported
+- **Dispositions**: only `type = masuk` letters accept dispositions (404 otherwise); `dispositions.manage` is required to add, update status/notes, or delete; notes append to `catatan` as `[Status: ...]`; detail page shows open counts and overdue badges; audit actions `disposition_create/update/delete`
+- **Other behaviour**: status workflow notes append to `keterangan`; soft delete with restore/force-delete and trash page; audit log at `/aktivitas`; DB backup/restore for admins; Bearer-token API for `letters.view`; PWA manifest and service worker
 - **User management**: admin-only CRUD at `/pengguna`; self password change at `/kata-sandi`; admin password reset per user
 - **Export packages**: `phpoffice/phpspreadsheet` (xlsx) and `barryvdh/laravel-dompdf` (pdf)
 - **Environment**: `.env` at `management-surat/.env` (not committed); `.env.example` provides template
@@ -113,10 +116,11 @@ Default section order:
 ## Verification
 
 - Run the narrowest test set covering the change: `php artisan test --compact --filter=testName` or file path
-- Rerun tests after each change; full suite: `php artisan test --compact`
-- Run `vendor/bin/pint app database routes tests --format agent` after modifying PHP files (no git repo, so do not use `--dirty` or `--test`)
+- Rerun tests after each change; full suite: `php artisan test --compact` (54 tests at last check)
+- Run `vendor/bin/pint app database routes tests --format agent` after modifying PHP files (no git repo inside the app, so do not use `--dirty` or `--test`)
 - If frontend changes: run `npm run build`, or `npm run dev` / `composer run dev` during development
 - Inspect DB changes with `php artisan db:show` or `php artisan migrate:fresh --seed`
+- Production deploy: `APP_PORT=18080 docker compose up -d --build`; verify `/login` returns 200 and `php artisan migrate:status` inside the container shows new migrations
 
 ## Child DOX Index
 
