@@ -30,7 +30,7 @@
 - **User management**: admin-only routes under `/pengguna`; index supports search by name/email and pagination; create requires a password; editing may change name, email, and role; admin can reset a user's password; deletion is blocked for the current user and the last administrator.
 - **Password**: authenticated users change their own password at `/kata-sandi` with current-password verification.
 - **Exports**: `LetterExportController` honors the active `q` and `status` filters. Excel uses PhpSpreadsheet (`.xlsx`, styled header, frozen row, auto filter); PDF uses barryvdh/laravel-dompdf (A4 landscape, template `letters/export-pdf.blade.php`). Both are available to every role.
-- **UI**: shared layout `layouts/app.blade.php`; login `auth/login.blade.php`; pages `dashboard.blade.php`, `letters/{index,create,edit,show,_form}.blade.php`; component classes (`.card`, `.btn-primary`, `.form-input`, `.btn-danger`, `.nav-link`, …) live in `resources/css/app.css`.
+- **UI**: shared layout `layouts/app.blade.php`; login `auth/login.blade.php`; pages `dashboard.blade.php`, `letters/{index,create,edit,show,_form}.blade.php`; component classes (`.card`, `.btn-primary`, `.form-input`, `.btn-danger`, `.nav-link`, …) live in `resources/css/app.css`. The desktop sidebar collapses to an icon rail via `#sidebar-toggle` (state on `html[data-sidebar="collapsed"]`, persisted in `localStorage` key `sidebar`; labels carry `.sidebar-text`); below `lg` it is replaced by the header nav.
 - **Seed data**: `LetterSeeder` provides representative outgoing/incoming letters with Indonesian numbering (`422/HRD/PSP/SMI/XII/2026`); no attachment is seeded.
 - **Database**: SQLite file `database/database.sqlite` locally; tests use in-memory SQLite.
 

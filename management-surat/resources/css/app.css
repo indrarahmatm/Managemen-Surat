@@ -67,6 +67,32 @@
     }
 }
 
+/* Collapsible desktop sidebar */
+@media (min-width: 1024px) {
+    [data-sidebar='collapsed'] #app-sidebar {
+        width: 5rem;
+    }
+
+    [data-sidebar='collapsed'] #app-content {
+        padding-left: 5rem;
+    }
+
+    [data-sidebar='collapsed'] #app-sidebar .sidebar-text,
+    [data-sidebar='collapsed'] #app-sidebar .sidebar-section-title,
+    [data-sidebar='collapsed'] #app-sidebar .sidebar-status-count,
+    [data-sidebar='collapsed'] #app-sidebar .sidebar-footer {
+        display: none;
+    }
+
+    [data-sidebar='collapsed'] #app-sidebar .sidebar-header,
+    [data-sidebar='collapsed'] #app-sidebar .nav-link,
+    [data-sidebar='collapsed'] #app-sidebar .sidebar-status-link {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
