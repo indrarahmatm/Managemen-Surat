@@ -90,6 +90,20 @@
                 <a href="{{ route('letters.index', $type) }}" class="btn-secondary shrink-0" title="Reset filter">Reset</a>
             @endif
         </div>
+        <div class="flex gap-3 md:hidden">
+            <select name="sort" class="form-input flex-1" aria-label="Urutkan tabel">
+                <option value="tanggal" @selected($sort === 'tanggal')>Tanggal</option>
+                <option value="nomor_surat" @selected($sort === 'nomor_surat')>Nomor surat</option>
+                <option value="perihal" @selected($sort === 'perihal')>Perihal</option>
+                <option value="party" @selected($sort === 'party')>{{ $partyLabel }}</option>
+                <option value="alamat" @selected($sort === 'alamat')>Alamat</option>
+                <option value="status" @selected($sort === 'status')>Status</option>
+            </select>
+            <select name="dir" class="form-input w-32" aria-label="Arah urutan">
+                <option value="desc" @selected($dir === 'desc')>Menurun</option>
+                <option value="asc" @selected($dir === 'asc')>Menaik</option>
+            </select>
+        </div>
     </form>
 
     @if (auth()->user()->canImportLetters())
@@ -141,12 +155,12 @@
                         @if ($canBulk)
                             <th class="table-head w-10"><span class="sr-only">Pilih</span></th>
                         @endif
-                        <th class="table-head">No Surat</th>
-                        <th class="table-head">Perihal</th>
-                        <th class="table-head">{{ $partyLabel }}</th>
-                        <th class="table-head">Alamat</th>
-                        <th class="table-head">Tanggal</th>
-                        <th class="table-head">Status</th>
+                        <x-sort-th column="nomor_surat" label="No Surat" :type="$type" :sort="$sort" :dir="$dir" />
+                        <x-sort-th column="perihal" label="Perihal" :type="$type" :sort="$sort" :dir="$dir" />
+                        <x-sort-th column="party" :label="$partyLabel" :type="$type" :sort="$sort" :dir="$dir" />
+                        <x-sort-th column="alamat" label="Alamat" :type="$type" :sort="$sort" :dir="$dir" />
+                        <x-sort-th column="tanggal" label="Tanggal" :type="$type" :sort="$sort" :dir="$dir" />
+                        <x-sort-th column="status" label="Status" :type="$type" :sort="$sort" :dir="$dir" />
                         <th class="table-head text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -241,7 +255,7 @@
 
     @if ($letters->hasPages())
         <div class="mt-5">
-            {{ $letters->links() }}
+            {{ $letters->links('pagination.app') }}
         </div>
     @endif
 @endsection

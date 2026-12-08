@@ -139,4 +139,46 @@ class LetterTest extends TestCase
             ->assertSee('401/PROC/PSP/SMI/XII/2026')
             ->assertDontSee('400/HRD/PSP/SMI/XII/2026');
     }
+
+    public function test_letter_index_can_be_sorted_by_column(): void
+    {
+        Letter::factory()->keluar()->create(['nomor_surat' => 'B-002', 'tanggal' => '2026-12-02']);
+        Letter::factory()->keluar()->create(['nomor_surat' => 'A-001', 'tanggal' => '2026-12-01']);
+
+        $this->get(route('letters.index', ['type' => 'keluar', 'sort' => 'nomor_surat', 'dir' => 'asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['A-001', 'B-002']);
+    }
+
+    public function test_unknown_sort_parameter_falls_back_to_latest_date(): void
+    {
+        Letter::factory()->keluar()->create(['nomor_surat' => 'LAMA-001', 'tanggal' => '2026-11-01']);
+        Letter::factory()->keluar()->create(['nomor_surat' => 'BARU-002', 'tanggal' => '2026-12-01']);
+
+        $this->get(route('letters.index', ['type' => 'keluar', 'sort' => 'keterangan desc; drop table letters']))
+            ->assertOk()
+            ->assertSeeInOrder(['BARU-002', 'LAMA-001']);
+    }
+
+    public function test_sort_is_applied_to_incoming_letter_party_column(): void
+    {
+        Letter::factory()->masuk()->create(['pengirim' => 'PT Zulu']);
+        Letter::factory()->masuk()->create(['pengirim' => 'PT Alpha']);
+
+        $this->get(route('letters.index', ['type' => 'masuk', 'sort' => 'party', 'dir' => 'asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['PT Alpha', 'PT Zulu']);
+    }
+
+    public function test_pagination_shows_letter_summary_and_keeps_sort(): void
+    {
+        Letter::factory()->keluar()->count(12)->create(['tanggal' => '2026-12-01']);
+
+        $this->get(route('letters.index', ['type' => 'keluar', 'sort' => 'perihal', 'dir' => 'asc']))
+            ->assertOk()
+            ->assertSee('Menampilkan')
+            ->assertSee('<span class="font-semibold text-slate-700">12</span>', false)
+            ->assertSee('Navigasi halaman')
+            ->assertSee('sort=perihal');
+    }
 }

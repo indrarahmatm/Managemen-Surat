@@ -48,14 +48,35 @@ class LetterController extends Controller
         $this->ensureType($type);
         $this->authorizeView($request);
 
+        $sortable = [
+            'nomor_surat' => 'nomor_surat',
+            'perihal' => 'perihal',
+            'party' => $type === 'masuk' ? 'pengirim' : 'tujuan',
+            'alamat' => 'alamat',
+            'tanggal' => 'tanggal',
+            'status' => 'status',
+        ];
+
+        $sort = $request->string('sort')->toString();
+        $sort = array_key_exists($sort, $sortable) ? $sort : 'tanggal';
+        $direction = $request->string('dir')->toString() === 'asc' ? 'asc' : 'desc';
+        $column = $sortable[$sort];
+
         $letters = Letter::query()
             ->ofType($type)
             ->search($request->string('q')->trim()->toString())
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->input('status')))
             ->when($request->filled('from'), fn ($query) => $query->whereDate('tanggal', '>=', $request->input('from')))
             ->when($request->filled('to'), fn ($query) => $query->whereDate('tanggal', '<=', $request->input('to')))
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id')
+            ->when(
+                $column === 'status',
+                fn ($query) => $query->orderByRaw(
+                    $this->statusOrderSql($type, $direction),
+                    Letter::statusesFor($type),
+                ),
+                fn ($query) => $query->orderBy($column, $direction),
+            )
+            ->orderBy('id', $direction)
             ->paginate(10)
             ->withQueryString();
 
@@ -63,7 +84,21 @@ class LetterController extends Controller
             'type' => $type,
             'letters' => $letters,
             'statuses' => Letter::statusesFor($type),
+            'sort' => $sort,
+            'dir' => $direction,
         ]);
+    }
+
+    /**
+     * Order statuses by their workflow position instead of alphabetically.
+     */
+    private function statusOrderSql(string $type, string $direction): string
+    {
+        $cases = collect(Letter::statusesFor($type))
+            ->map(fn (string $status, int $index): string => 'when ? then '.$index)
+            ->implode(' ');
+
+        return "case status {$cases} else 99 end {$direction}";
     }
 
     public function create(Request $request, string $type): View
