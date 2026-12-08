@@ -3,6 +3,9 @@
 @php
     $isMasuk = $type === 'masuk';
     $partyLabel = $isMasuk ? 'Pengirim' : 'Tujuan';
+    $canUpdate = auth()->user()->canUpdateLetters();
+    $canDelete = auth()->user()->canDeleteLetters();
+    $canBulk = $canUpdate || $canDelete;
     $exportQuery = array_filter(
         ['type' => $type, 'q' => request('q'), 'status' => request('status'), 'from' => request('from'), 'to' => request('to')],
         fn ($value) => filled($value)
@@ -101,11 +104,43 @@
         </details>
     @endif
 
-    <div class="card mt-4 overflow-hidden">
+    <form method="POST" action="{{ route('letters.bulk', $type) }}" class="card mt-4 overflow-hidden">
+        @csrf
+        @if ($canBulk)
+            <div class="hidden flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 md:flex md:flex-row md:items-center md:gap-3">
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <input type="checkbox" id="bulk-select-all" class="size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    Pilih semua
+                </label>
+                <span id="bulk-count" class="text-xs text-slate-400">0 dipilih</span>
+                <div class="flex flex-1 flex-wrap items-center gap-2 md:justify-end">
+                    <select name="action" id="bulk-action" class="form-input md:w-44">
+                        @if ($canUpdate)
+                            <option value="status">Ubah status</option>
+                        @endif
+                        @if ($canDelete)
+                            <option value="delete">Hapus (ke sampah)</option>
+                        @endif
+                    </select>
+                    @if ($canUpdate)
+                        <select name="status" id="bulk-status" class="form-input md:w-40">
+                            @foreach ($statuses as $status)
+                                <option value="{{ $status }}">{{ \App\Models\Letter::STATUSES[$status] }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                    <button type="submit" class="btn-primary" id="bulk-submit" disabled>Terapkan</button>
+                </div>
+            </div>
+        @endif
+
         <div class="hidden overflow-x-auto md:block">
             <table class="min-w-full divide-y divide-slate-100">
                 <thead>
                     <tr>
+                        @if ($canBulk)
+                            <th class="table-head w-10"><span class="sr-only">Pilih</span></th>
+                        @endif
                         <th class="table-head">No Surat</th>
                         <th class="table-head">Perihal</th>
                         <th class="table-head">{{ $partyLabel }}</th>
@@ -118,6 +153,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($letters as $letter)
                         <tr class="transition hover:bg-slate-50/80">
+                            @if ($canBulk)
+                                <td class="table-cell w-10">
+                                    <input type="checkbox" name="ids[]" value="{{ $letter->id }}" class="bulk-checkbox size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" aria-label="Pilih surat {{ $letter->nomor_surat }}">
+                                </td>
+                            @endif
                             <td class="table-cell whitespace-nowrap">
                                 <a href="{{ route('letters.show', $letter) }}" class="font-medium text-slate-900 hover:text-indigo-600">{{ $letter->nomor_surat }}</a>
                             </td>
@@ -157,7 +197,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-4 py-16 text-center">
+                            <td colspan="{{ $canBulk ? 8 : 7 }}" class="px-4 py-16 text-center">
                                 <svg class="mx-auto size-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m6 4.125 2.25 2.25m0 0 2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
                                 </svg>
@@ -197,7 +237,7 @@
                 </div>
             @endforelse
         </div>
-    </div>
+    </form>
 
     @if ($letters->hasPages())
         <div class="mt-5">
@@ -205,3 +245,55 @@
         </div>
     @endif
 @endsection
+
+@if ($canBulk)
+    @push('scripts')
+        <script>
+            (function () {
+                const selectAll = document.getElementById('bulk-select-all');
+                const boxes = Array.from(document.querySelectorAll('.bulk-checkbox'));
+                const count = document.getElementById('bulk-count');
+                const submit = document.getElementById('bulk-submit');
+                const action = document.getElementById('bulk-action');
+                const status = document.getElementById('bulk-status');
+                const form = submit.closest('form');
+
+                function refresh() {
+                    const selected = boxes.filter((box) => box.checked).length;
+                    count.textContent = selected + ' dipilih';
+                    submit.disabled = selected === 0;
+                    if (selectAll) {
+                        selectAll.checked = boxes.length > 0 && selected === boxes.length;
+                    }
+                    submit.textContent = action.value === 'delete' && selected > 0 ? 'Hapus ' + selected : 'Terapkan';
+                }
+
+                boxes.forEach((box) => box.addEventListener('change', refresh));
+
+                if (selectAll) {
+                    selectAll.addEventListener('change', function () {
+                        boxes.forEach((box) => { box.checked = selectAll.checked; });
+                        refresh();
+                    });
+                }
+
+                if (status && action) {
+                    action.addEventListener('change', function () {
+                        const deleting = action.value === 'delete';
+                        status.disabled = deleting;
+                        status.classList.toggle('opacity-50', deleting);
+                        refresh();
+                    });
+                }
+
+                form.addEventListener('submit', function (event) {
+                    if (action.value === 'delete' && !confirm('Pindahkan surat terpilih ke sampah?')) {
+                        event.preventDefault();
+                    }
+                });
+
+                refresh();
+            })();
+        </script>
+    @endpush
+@endif

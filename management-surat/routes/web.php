@@ -65,6 +65,10 @@ Route::middleware('auth')->group(function (): void {
         ->whereIn('type', ['keluar', 'masuk'])
         ->name('letters.import');
 
+    Route::post('surat/{type}/massal', [LetterController::class, 'bulk'])
+        ->whereIn('type', ['keluar', 'masuk'])
+        ->name('letters.bulk');
+
     Route::patch('surat/{letter}/status', [LetterController::class, 'updateStatus'])
         ->whereNumber('letter')
         ->name('letters.status');

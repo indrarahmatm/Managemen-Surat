@@ -21,6 +21,60 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') ? 0 : 1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    networks:
+      - surat
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: management-surat-queue
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    env_file:
+      - .env.docker
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-management_surat}
+      DB_USERNAME: ${DB_USERNAME:-surat}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - surat
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: management-surat-scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    env_file:
+      - .env.docker
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-management_surat}
+      DB_USERNAME: ${DB_USERNAME:-surat}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
     networks:
       - surat
 

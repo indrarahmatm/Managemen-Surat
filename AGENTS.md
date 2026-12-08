@@ -100,6 +100,7 @@ Default section order:
 - **Environment**: `.env` at `management-surat/.env` (not committed); `.env.example` provides template
 - **Git**: root repo tracks the whole project; `management-surat/` is not a separate git repo
 - **Dependencies**: managed via `composer.json` (PHP) and `package.json` (JS) in `management-surat/`
+- **CI**: `.github/workflows/ci.yml` at the repository root runs Pint, the frontend build, and the PHPUnit suite inside `management-surat/`
 
 ## Work Guidance
 

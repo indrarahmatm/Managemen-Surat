@@ -247,6 +247,44 @@ class LetterController extends Controller
         return back()->with('success', 'Status surat diperbarui.');
     }
 
+    public function bulk(Request $request, string $type): RedirectResponse
+    {
+        $this->ensureType($type);
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+            'action' => ['required', Rule::in(['status', 'delete'])],
+            'status' => ['nullable', Rule::in(Letter::statusesFor($type))],
+        ]);
+
+        $letters = Letter::ofType($type)->whereIn('id', $validated['ids'])->get();
+
+        if ($letters->isEmpty()) {
+            return back()->with('error', 'Tidak ada surat yang dipilih.');
+        }
+
+        if ($validated['action'] === 'delete') {
+            abort_unless($request->user()->canDeleteLetters(), 403, 'Anda tidak memiliki izin menghapus surat.');
+
+            $letters->each(fn (Letter $letter) => $letter->delete());
+            ActivityLog::record('bulk_delete', "Menghapus {$letters->count()} surat {$type}");
+
+            return back()->with('success', "{$letters->count()} surat dipindahkan ke sampah.");
+        }
+
+        abort_unless($request->user()->canUpdateLetters(), 403, 'Anda tidak memiliki izin mengubah surat.');
+
+        if (blank($validated['status'] ?? null)) {
+            return back()->withErrors(['status' => 'Pilih status tujuan.']);
+        }
+
+        $letters->each(fn (Letter $letter) => $letter->update(['status' => $validated['status']]));
+        ActivityLog::record('bulk_status', "Mengubah status {$letters->count()} surat {$type} ke {$validated['status']}");
+
+        return back()->with('success', "Status {$letters->count()} surat diperbarui.");
+    }
+
     public function import(Request $request, string $type): RedirectResponse
     {
         $this->ensureType($type);
