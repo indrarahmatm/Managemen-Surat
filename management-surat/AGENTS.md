@@ -38,6 +38,21 @@
 - **Seed data**: `LetterSeeder` provides representative outgoing/incoming letters with Indonesian numbering (`422/HRD/PSP/SMI/XII/2026`); no attachment is seeded.
 - **Database**: SQLite file `database/database.sqlite` locally; tests use in-memory SQLite.
 
+## Known Gaps
+
+Prioritized list of missing or unsafe behaviour found in the code and production data. Remove an entry when it is implemented; do not treat it as a wishlist of unrelated features.
+
+- **P0 attachments**: `LetterAttachmentController::store` writes to the `public` disk, so attachments are reachable without authentication; there is no authenticated file-serving route, and `letter_attachments` stores no `mime`, `hash`, or `uploaded_by`.
+- **P0 dashboard**: the `dashboard` route only requires `auth`; it renders `recentActivities` for every user even though `activity.view` exists, and shows letter counts without checking `letters.view`.
+- **P0 import**: `import` inserts rows without validating dates or statuses, detects no duplicates, and falls back to `nomor_surat = '- '` (including a trailing space); no dry-run, per-row error report, template download, or update mode.
+- **P0 numbering**: `letters.nomor_surat` has no unique index; production holds 257 `"-"` rows and 28 duplicate groups, and outgoing letters have no agenda number.
+- **P0 backup**: scheduled snapshots exist, but the UI only downloads and uploads a file; no snapshot list, integrity check, or restore from snapshot.
+- **P1 workflow**: dispositions keep `kepada` as free text with no link to `users`, so there is no personal inbox, notification, or overdue reminder; the app has no notification system (mailer `log`, queue runs without jobs).
+- **P1 letter fields**: no tanggal terima, sifat, kode klasifikasi, penandatangan, nomor agenda, or unit/lokasi; no master data for instansi, kategori, or internal recipients (85% of production rows lack alamat).
+- **P1 output**: no letter template or print view (kop surat, lembar disposisi); exports cover lists only.
+- **P2 reporting/ops**: dashboard has no aging, settlement time, top instansi, or period filter; activity log has no filters, export, retention, IP/user agent, or failed-login entries; the API is read-only without token expiry, scopes, or an explicit rate limit; attachments have no ZIP download, DOCX/XLSX preview, or quota; no 2FA or password policy.
+- **P3 UX**: bulk selection is desktop-only; no saved filters, unified cross-type search, or keyboard shortcuts.
+
 ## Work Guidance
 
 - Keep surat keluar and surat masuk in the same `letters` table and controller; branch by `type` rather than duplicating resources.
